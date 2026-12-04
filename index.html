@@ -496,7 +496,9 @@ window.VOID_CONFIG = {
     }
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) return Promise.resolve("config");
     var url = C.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/tracks?select=id,title,artist,lane,audio_path,duration,position,credit&order=position.asc,id.asc";
-    return fetch(url, { headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY } })
+    var hd = { apikey: C.SUPABASE_ANON_KEY };
+    if (/^eyJ/.test(C.SUPABASE_ANON_KEY)) hd.Authorization = "Bearer " + C.SUPABASE_ANON_KEY; // legacy JWT keys only
+    return fetch(url, { headers: hd })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(function (rows) {
         rows.forEach(function (t) {
