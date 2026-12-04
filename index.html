@@ -6,6 +6,17 @@
 <title>Void - sleep, calm and focus sounds</title>
 <meta name="description" content="Void: free ambient sounds for sleep, calm and focus. Sleep timer with a long fade-out. Powered by pacecorp.">
 <meta name="theme-color" content="#05060d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://void.pacecorp.in/">
+<meta property="og:title" content="Void - sleep, calm and focus sounds">
+<meta property="og:description" content="Free ambient sounds with a sleep timer that fades out slowly. Powered by pacecorp.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://void.pacecorp.in/">
+<meta property="og:image" content="https://void.pacecorp.in/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Void">
 <style>
 :root{--bg:#05060d;--fg:#e8ecf6;--mute:#98a1b8;--line:rgba(255,255,255,.1);--accent:#8fa4ff;--panel:rgba(10,12,22,.58)}
 body[data-lane="sleep"]{--accent:#8fa4ff}
@@ -875,6 +886,10 @@ window.VOID_CONFIG = {
   });
 
   if (demo) window.__voidDebug = function () { return { fade: fadeG ? fadeG.gain.value : null, master: master ? master.gain.value : null, state: ctx ? ctx.state : null, timer: !!timer }; };
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:" && !demo) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 
   /* ---------- start ---------- */
   buildQueue(); paintTrack(); paintProgress(0, 0);
