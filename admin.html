@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Void admin</title>
+<style>
+:root{--bg:#05060d;--fg:#d7def2;--mute:#7f89a6;--acc:#8fa4ff;--ok:#7be0b0;--bad:#ff7a8a;--warn:#ffd27a;--line:rgba(255,255,255,.12);--panel:#0b0e1a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
+button,input,select,textarea{font:inherit;color:var(--fg)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-height:36px}
+.btn:hover{border-color:var(--acc)}
+.btn.on{border-color:var(--acc);color:var(--acc)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+input,select,textarea{background:#10142a;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px;width:100%}
+.hide{display:none!important}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mute{color:var(--mute)}.acc{color:var(--acc)}
+/* login */
+#login{position:fixed;inset:0;background:#000;padding:24px;overflow:auto;display:flex;flex-direction:column}
+#lg{white-space:pre-wrap;color:var(--acc);margin:0 0 6px}
+#lgRow{display:flex;gap:8px;align-items:center}
+#lgRow span{color:var(--ok)}
+#lgIn{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;flex:1;color:var(--fg);outline:none;padding:4px 0}
+/* shell */
+#shell{display:flex;flex-direction:column;height:100dvh}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar .t{letter-spacing:.3em;text-transform:uppercase;color:var(--acc);margin-right:auto}
+#menu{flex:1;overflow:auto;padding:14px;max-width:1100px;width:100%;margin:0 auto}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card b{display:block;font-size:22px;color:var(--acc)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:400}
+.scroll{overflow-x:auto}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+form.f label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px}
+form.f .full{grid-column:1/-1}
+/* terminal */
+#term{flex:1;display:flex;flex-direction:column;min-height:0}
+#out{flex:1;overflow:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#tl{display:flex;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+#tl span{color:var(--ok)}
+#tIn{background:transparent;border:0;outline:none;flex:1;padding:4px 0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:10px;z-index:50}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<script>
+/* Public settings only. The anon key is public by design. NEVER put a service key,
+   IP_SALT or any Worker secret in this file. */
+window.VOID_ADMIN_CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+  WORKER_URL: "",
+  AUDIO_BASE: ""
+};
+</script>
+
+<div id="login">
+  <pre id="lg" aria-live="polite"></pre>
+  <div id="lgRow"><span aria-hidden="true">&gt;</span><label class="sr" for="lgIn">Terminal input</label><input id="lgIn" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+</div>
+
+<div id="shell" class="hide">
+  <div id="bar">
+    <span class="t">Void admin</span>
+    <button class="btn on" id="bMenu" type="button" aria-pressed="true">Menu</button>
+    <button class="btn" id="bTerm" type="button" aria-pressed="false">Terminal</button>
+    <button class="btn" id="bOut" type="button">Log out</button>
+  </div>
+  <div id="menu">
+    <div id="tabs" role="tablist"></div>
+    <div id="pane"></div>
+  </div>
+  <div id="term" class="hide">
+    <div id="out" role="log" aria-live="polite" tabindex="0"></div>
+    <div id="tl"><span aria-hidden="true">&gt;</span><label class="sr" for="tIn">Command</label><input id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  </div>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.VOID_ADMIN_CONFIG;
+  var LANES = ["sleep", "calm", "focus"];
+  var FIELDS = ["title", "artist", "lane", "position", "credit", "licence", "licence_url", "track_url", "checked_on"];
+  var sess = null, tracks = [], lastList = [], trash = [];
+
+  /* ---------- tiny helpers ---------- */
+  function h(tag, attrs) {
+    var e = document.createElement(tag), i, a = attrs || {};
+    Object.keys(a).forEach(function (k) {
+      if (k === "text") e.textContent = a[k];
+      else if (k === "on") Object.keys(a.on).forEach(function (ev) { e.addEventListener(ev, a.on[ev]); });
+      else e.setAttribute(k, a[k]);
+    });
+    for (i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return e;
+  }
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.add("hide"); }, 3500); }
+  function fmt(s) { if (!s) return "-"; s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function short(id) { return String(id).slice(0, 8); }
+  function pick(o, keys) { var r = {}; keys.forEach(function (k) { r[k] = o[k]; }); return r; }
+  function licOk(t) { return !!(t.licence && t.licence_url && t.track_url && t.checked_on); }
+  function sortTracks(a) { return a.slice().sort(function (x, y) { return LANES.indexOf(x.lane) - LANES.indexOf(y.lane) || (x.position - y.position) || (x.id < y.id ? -1 : 1); }); }
+  function slug(s) { return String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "track"; }
+  function rand6() { return Math.random().toString(36).slice(2, 8); }
+
+  /* ---------- auth + network ---------- */
+  function base() { return C.SUPABASE_URL.replace(/\/$/, ""); }
+  function saveSess() { try { sessionStorage.setItem("void.admin.sess", JSON.stringify(sess)); } catch (e) {} }
+  function loadSess() { try { var s = JSON.parse(sessionStorage.getItem("void.admin.sess") || "null"); if (s && s.access) return s; } catch (e) {} return null; }
+  function setSess(j) {
+    sess = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user && j.user.id, email: j.user && j.user.email };
+    saveSess();
+  }
+  function signIn(email, pw) {
+    return fetch(base() + "/auth/v1/token?grant_type=password", {
+      method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: pw })
+    }).then(function (r) { if (!r.ok) throw new Error("Login failed"); return r.json(); }).then(setSess);
+  }
+  function refresh() {
+    return fetch(base() + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: sess.refresh })
+    }).then(function (r) { if (!r.ok) throw new Error("Session expired"); return r.json(); }).then(function (j) { j.user = j.user || { id: sess.uid, email: sess.email }; setSess(j); });
+  }
+  function fresh() { return sess && Date.now() > sess.exp - 60000 ? refresh() : Promise.resolve(); }
+  function api(path, opt) {
+    opt = opt || {};
+    return fresh().then(function () {
+      var hd = Object.assign({ apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + sess.access }, opt.headers || {});
+      if (opt.body) hd["Content-Type"] = "application/json";
+      if (opt.method && opt.method !== "GET") hd.Prefer = "return=representation";
+      return fetch(base() + "/rest/v1/" + path, { method: opt.method || "GET", headers: hd, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("Database said no (" + r.status + ") " + t.slice(0, 160)); });
+      return r.status === 204 ? [] : r.json();
+    });
+  }
+  function worker(path, opt) {
+    opt = opt || {};
+    return fresh().then(function () {
+      var hd = Object.assign({ Authorization: "Bearer " + sess.access }, opt.headers || {});
+      return fetch(C.WORKER_URL.replace(/\/$/, "") + path, { method: opt.method || "GET", headers: hd, body: opt.body });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j && j.error) || ("Worker error " + r.status)); return j; });
+    });
+  }
+
+  /* ---------- data + activity log ---------- */
+  function loadTracks() { return api("tracks?select=*&order=position.asc,id.asc").then(function (r) { tracks = sortTracks(r); return tracks; }); }
+  function logAct(action, label, before, after, undoable) {
+    return api("admin_activity", { method: "POST", body: { action: action, label: label, before: before, after: after, undoable: undoable !== false } });
+  }
+  function getActs(n) { return api("admin_activity?select=*&order=id.desc&limit=" + (n || 30)); }
+
+  // patch one or many tracks, log before/after, return after rows
+  function change(action, label, rows, patchFor) {
+    var before = [], after = [];
+    return rows.reduce(function (p, row) {
+      return p.then(function () {
+        var patch = patchFor(row);
+        before.push(Object.assign({ id: row.id }, pick(row, Object.keys(patch))));
+        return api("tracks?id=eq." + row.id, { method: "PATCH", body: patch }).then(function (r) { after.push(Object.assign({ id: row.id }, pick(r[0] || Object.assign({}, row, patch), Object.keys(patch)))); });
+      });
+    }, Promise.resolve()).then(function () { return logAct(action, label, before, after, true); }).then(loadTracks);
+  }
+
+  function addTrack(row) {
+    return api("tracks", { method: "POST", body: row }).then(function (r) {
+      return logAct("add", "Added " + row.title, null, r, true).then(loadTracks).then(function () { return r[0]; });
+    });
+  }
+  function removeTracks(rows, purge) {
+    var ids = rows.map(function (r) { return r.id; }), actId = null;
+    return api("tracks?id=in.(" + ids.join(",") + ")", { method: "DELETE" }).then(function () {
+      return logAct("rm", "Removed " + rows.length + " track(s): " + rows.map(function (r) { return r.title; }).join(", ").slice(0, 120), rows, null, true);
+    }).then(function (r) {
+      actId = r && r[0] && r[0].id;
+      if (!purge) return;
+      return purgeFiles(rows.map(function (x) { return x.audio_path; }), rows.length + " track(s)").then(function () {
+        return actId ? api("admin_activity?id=eq." + actId, { method: "PATCH", body: { undoable: false } }) : null;
+      });
+    }).then(loadTracks);
+  }
+  function purgeFiles(paths, what) {
+    return paths.reduce(function (p, k) { return p.then(function () { return worker("/file?key=" + encodeURIComponent(k), { method: "DELETE" }); }); }, Promise.resolve())
+      .then(function () { return logAct("purge", "Purged files for " + what + " (cannot be undone)", paths, null, false); });
+  }
+  function undoAct(a) {
+    var p;
+    if (a.action === "add") p = api("tracks?id=in.(" + a.after.map(function (r) { return r.id; }).join(",") + ")", { method: "DELETE" });
+    else if (a.action === "rm") p = api("tracks", { method: "POST", body: a.before });
+    else p = a.before.reduce(function (q, b) { return q.then(function () { var id = b.id, patch = Object.assign({}, b); delete patch.id; return api("tracks?id=eq." + id, { method: "PATCH", body: patch }); }); }, Promise.resolve());
+    return p.then(function () { return api("admin_activity?id=eq." + a.id, { method: "PATCH", body: { undone: true } }); })
+      .then(function () { return logAct("undo", "Undid #" + a.id + " (" + a.action + ")", null, null, false); }).then(loadTracks);
+  }
+
+  /* ---------- licence CSV ---------- */
+  function csv() {
+    var cols = ["id", "title", "artist", "lane", "licence", "licence_url", "track_url", "checked_on", "credit", "audio_path"];
+    function q(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var lines = [cols.join(",")].concat(tracks.map(function (t) { return cols.map(function (c) { return q(t[c]); }).join(","); }));
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+    var a = h("a", { href: URL.createObjectURL(blob), download: "void-licences-" + new Date().toISOString().slice(0, 10) + ".csv" });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- upload ---------- */
+  function audioDuration(file) {
+    return new Promise(function (res) {
+      var a = new Audio(), u = URL.createObjectURL(file);
+      a.preload = "metadata";
+      a.onloadedmetadata = function () { URL.revokeObjectURL(u); res(isFinite(a.duration) ? Math.round(a.duration) : null); };
+      a.onerror = function () { URL.revokeObjectURL(u); res(null); };
+      a.src = u;
+    });
+  }
+  function uploadTrack(file, m) {
+    var ext = (file.name.split(".").pop() || "mp3").toLowerCase();
+    var key = m.lane + "/" + slug(m.title) + "-" + rand6() + "." + ext;
+    var missing = ["title", "lane", "licence", "licence_url", "track_url", "checked_on"].filter(function (k) { return !m[k]; });
+    if (missing.length) return Promise.reject(new Error("Licence record incomplete. Missing: " + missing.join(", ")));
+    return audioDuration(file).then(function (dur) {
+      return worker("/upload?key=" + encodeURIComponent(key), { method: "PUT", headers: { "Content-Type": file.type || "audio/mpeg" }, body: file }).then(function () {
+        var pos = tracks.filter(function (t) { return t.lane === m.lane; }).length + 1;
+        return addTrack({ title: m.title, artist: m.artist || "", lane: m.lane, audio_path: key, duration: dur, position: pos, credit: m.credit || "", licence: m.licence, licence_url: m.licence_url, track_url: m.track_url, checked_on: m.checked_on });
+      });
+    });
+  }
+
+  /* ---------- health ---------- */
+  function healthData() {
+    var out = { db: null, worker: null, files: null, missingFiles: [], orphans: [] };
+    return loadTracks().then(function () { out.db = tracks.length; })
+      .then(function () { return fetch(C.WORKER_URL.replace(/\/$/, "") + "/health").then(function (r) { return r.json(); }).then(function (j) { out.worker = !!j.ok; }).catch(function () { out.worker = false; }); })
+      .then(function () { return worker("/list"); })
+      .then(function (j) {
+        var keys = {}; j.files.forEach(function (f) { keys[f.key] = f; });
+        out.files = j.files.length;
+        out.missingFiles = tracks.filter(function (t) { return !keys[t.audio_path]; });
+        var used = {}; tracks.forEach(function (t) { used[t.audio_path] = 1; });
+        out.orphans = j.files.filter(function (f) { return !used[f.key]; });
+        return out;
+      }).catch(function (e) { out.err = e.message; return out; });
+  }
+
+  /* ---------- login screen ---------- */
+  var lgStep = "start", lgEmail = "";
+  function lg(t, cls) { var s = h("span", { text: t + "\n" }); if (cls) s.className = cls; $("lg").appendChild(s); }
+  function lgPrompt(step) {
+    lgStep = step; var i = $("lgIn"); i.value = "";
+    i.type = step === "password" ? "password" : "text";
+    i.setAttribute("autocomplete", step === "password" ? "current-password" : step === "email" ? "username" : "off");
+    i.focus();
+  }
+  function lgBoot() {
+    $("lg").textContent = "";
+    lg("VOID ADMIN TERMINAL", "acc");
+    lg("Authorised use only.", "mute");
+    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !C.WORKER_URL) lg("Not configured: fill SUPABASE_URL, SUPABASE_ANON_KEY and WORKER_URL at the top of admin.html.", "warn");
+    lg("Type start to begin.");
+    lgPrompt("start");
+  }
+  $("lgIn").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var v = this.value.trim(), raw = this.value;
+    if (lgStep === "start") { lg("> " + v); if (v.toLowerCase() === "start") { lg("login:"); lgPrompt("email"); } else { lg("Type start to begin.", "mute"); this.value = ""; } }
+    else if (lgStep === "email") { lg("> " + v); lgEmail = v; lg("password:"); lgPrompt("password"); }
+    else if (lgStep === "password") {
+      lg("> ********"); lgStep = "busy"; this.value = "";
+      signIn(lgEmail, raw).then(function () { return loadTracks(); }).then(function () { lg("Access granted.", "ok"); enter(); })
+        .catch(function (err) { sess = null; lg(err.message + ". Try again.", "bad"); lg("login:"); lgPrompt("email"); });
+    }
+  });
+
+  /* ---------- shell ---------- */
+  var mode = "menu", tab = "overview";
+  function enter() {
+    $("login").classList.add("hide"); $("shell").classList.remove("hide");
+    $("out").textContent = ""; tout("Void admin terminal. Type help for commands. Ctrl+` switches to the menu.", "mute");
+    setMode("menu"); drawTabs(); drawPane();
+  }
+  function logout() {
+    sess = null; try { sessionStorage.removeItem("void.admin.sess"); } catch (e) {}
+    tracks = []; $("shell").classList.add("hide"); $("login").classList.remove("hide"); lgBoot();
+  }
+  function setMode(m) {
+    mode = m;
+    $("menu").classList.toggle("hide", m !== "menu"); $("term").classList.toggle("hide", m !== "term");
+    $("bMenu").classList.toggle("on", m === "menu"); $("bTerm").classList.toggle("on", m === "term");
+    $("bMenu").setAttribute("aria-pressed", m === "menu"); $("bTerm").setAttribute("aria-pressed", m === "term");
+    if (m === "term") $("tIn").focus(); else drawPane();
+  }
+  $("bMenu").addEventListener("click", function () { setMode("menu"); });
+  $("bTerm").addEventListener("click", function () { setMode("term"); });
+  $("bOut").addEventListener("click", logout);
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && (e.key === "`" || e.code === "Backquote") && !$("shell").classList.contains("hide")) { e.preventDefault(); setMode(mode === "menu" ? "term" : "menu"); }
+  });
+
+  /* ---------- menu mode ---------- */
+  var TABS = [["overview", "Overview"], ["tracks", "Tracks"], ["upload", "Upload"], ["activity", "Activity"], ["health", "Health"]];
+  function drawTabs() {
+    var t = $("tabs"); t.textContent = "";
+    TABS.forEach(function (x) { t.appendChild(h("button", { class: "btn" + (tab === x[0] ? " on" : ""), type: "button", role: "tab", "aria-selected": String(tab === x[0]), text: x[1], on: { click: function () { tab = x[0]; drawTabs(); drawPane(); } } })); });
+  }
+  function drawPane() {
+    var p = $("pane"); p.textContent = "";
+    ({ overview: pOverview, tracks: pTracks, upload: pUpload, activity: pActivity, health: pHealth })[tab](p);
+  }
+  function pOverview(p) {
+    var cards = h("div", { class: "cards" });
+    LANES.forEach(function (l) {
+      var rows = tracks.filter(function (t) { return t.lane === l; }), tot = rows.reduce(function (a, t) { return a + (t.duration || 0); }, 0);
+      cards.appendChild(h("div", { class: "card" }, h("span", { class: "mute", text: l.toUpperCase() }), h("b", { text: String(rows.length) }), h("span", { class: "mute", text: Math.round(tot / 60) + " min" })));
+    });
+    var miss = tracks.filter(function (t) { return !licOk(t); }).length;
+    cards.appendChild(h("div", { class: "card" }, h("span", { class: "mute", text: "LICENCE MISSING" }), h("b", { class: miss ? "bad" : "ok", text: String(miss) }), h("span", { class: "mute", text: "of " + tracks.length })));
+    p.appendChild(cards);
+    p.appendChild(h("p", { class: "mute", text: "Every change is logged with before and after values and can be undone from Activity, except purged files." }));
+    p.appendChild(h("button", { class: "btn", type: "button", text: "Export licence CSV", on: { click: csv } }));
+  }
+  function pTracks(p) {
+    if (!tracks.length) { p.appendChild(h("p", { class: "mute", text: "No tracks yet. Use Upload." })); return; }
+    var tb = h("tbody");
+    tracks.forEach(function (t) {
+      tb.appendChild(h("tr", {},
+        h("td", { text: t.lane }), h("td", { text: String(t.position) }),
+        h("td", {}, h("div", { text: t.title }), h("div", { class: "mute", text: t.artist || "" })),
+        h("td", { text: fmt(t.duration) }),
+        h("td", { class: licOk(t) ? "ok" : "bad", text: licOk(t) ? t.licence : "MISSING" }),
+        h("td", {}, h("button", { class: "btn", type: "button", text: "Edit", on: { click: function () { pEdit(t); } } }), " ",
+          h("button", { class: "btn bad", type: "button", text: "Remove", on: { click: function () { if (confirm("Remove " + t.title + "? The audio file stays until purged, and you can undo.")) removeTracks([t], false).then(drawPane).then(function () { toast("Removed. Undo is in Activity."); }).catch(function (e) { toast(e.message); }); } } }))));
+    });
+    p.appendChild(h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", { text: "Lane" }), h("th", { text: "Pos" }), h("th", { text: "Track" }), h("th", { text: "Length" }), h("th", { text: "Licence" }), h("th", { text: "" }))), tb)));
+  }
+  function field(label, name, val, type, opts) {
+    var inp;
+    if (opts) { inp = h("select", { name: name }); opts.forEach(function (o) { var op = h("option", { value: o, text: o }); if (o === val) op.selected = true; inp.appendChild(op); }); }
+    else { inp = h("input", { name: name, type: type || "text", value: val == null ? "" : String(val) }); }
+    return h("label", {}, label, inp);
+  }
+  function formVals(f) { var o = {}; Array.prototype.forEach.call(f.elements, function (el) { if (el.name) o[el.name] = el.value.trim(); }); return o; }
+  function pEdit(t) {
+    var p = $("pane"); p.textContent = "";
+    var f = h("form", { class: "f" },
+      field("Title", "title", t.title), field("Artist", "artist", t.artist), field("Lane", "lane", t.lane, null, LANES), field("Position", "position", t.position, "number"),
+      field("Licence (e.g. CC0, CC BY 4.0)", "licence", t.licence), field("Licence link", "licence_url", t.licence_url, "url"), field("The song's own page", "track_url", t.track_url, "url"),
+      field("Date checked", "checked_on", t.checked_on, "date"), h("div", { class: "full" }, field("Credit text shown in the player", "credit", t.credit)),
+      h("div", { class: "full" }, h("button", { class: "btn on", type: "submit", text: "Save" }), " ", h("button", { class: "btn", type: "button", text: "Cancel", on: { click: drawPane } })));
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = formVals(f); v.position = parseInt(v.position, 10) || t.position; if (!v.checked_on) v.checked_on = null;
+      var patch = {}; FIELDS.forEach(function (k) { if (String(v[k] == null ? "" : v[k]) !== String(t[k] == null ? "" : t[k])) patch[k] = v[k]; });
+      if (!Object.keys(patch).length) { toast("Nothing changed."); return; }
+      change("edit", "Edited " + t.title + " (" + Object.keys(patch).join(", ") + ")", [t], function () { return patch; }).then(function () { toast("Saved."); drawPane(); }).catch(function (er) { toast(er.message); });
+    });
+    p.appendChild(f);
+  }
+  function pUpload(p) {
+    var f = h("form", { class: "f" },
+      h("label", { class: "full" }, "Audio file", h("input", { name: "file", type: "file", accept: "audio/*", required: "" })),
+      field("Title", "title", ""), field("Artist", "artist", ""), field("Lane", "lane", "sleep", null, LANES),
+      field("Licence (CC0, CC BY 4.0 ...)", "licence", ""), field("Licence link", "licence_url", "", "url"), field("The song's OWN page (not a search result)", "track_url", "", "url"),
+      field("Date checked", "checked_on", new Date().toISOString().slice(0, 10), "date"), h("div", { class: "full" }, field("Credit text shown in the player", "credit", "")),
+      h("p", { class: "full mute", text: "Licence, both links and the date are required before anything is uploaded." }),
+      h("div", { class: "full" }, h("button", { class: "btn on", type: "submit", text: "Upload" }), " ", h("span", { id: "upMsg", class: "mute" })));
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var file = f.elements.file.files[0]; if (!file) return;
+      var v = formVals(f), msg = $("upMsg"), btn = f.querySelector("button[type=submit]");
+      btn.disabled = true; msg.className = "mute"; msg.textContent = "Uploading...";
+      uploadTrack(file, v).then(function (r) { msg.className = "ok"; msg.textContent = "Added " + r.title + "."; f.reset(); }).catch(function (er) { msg.className = "bad"; msg.textContent = er.message; }).then(function () { btn.disabled = false; });
+    });
+    p.appendChild(f);
+  }
+  function pActivity(p) {
+    p.appendChild(h("p", { class: "mute", text: "Loading..." }));
+    getActs(40).then(function (rows) {
+      p.textContent = "";
+      if (!rows.length) { p.appendChild(h("p", { class: "mute", text: "No activity yet." })); return; }
+      var tb = h("tbody");
+      rows.forEach(function (a) {
+        tb.appendChild(h("tr", {}, h("td", { text: "#" + a.id }), h("td", { text: new Date(a.at).toLocaleString() }), h("td", { text: a.action }), h("td", { text: a.label }),
+          h("td", {}, a.undone ? h("span", { class: "mute", text: "undone" }) : a.undoable && a.action !== "undo" ? h("button", { class: "btn", type: "button", text: "Undo", on: { click: function () { undoAct(a).then(function () { toast("Undone."); drawPane(); }).catch(function (e) { toast(e.message); }); } } }) : h("span", { class: "mute", text: a.action === "undo" ? "" : "not undoable" }))));
+      });
+      p.appendChild(h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", { text: "ID" }), h("th", { text: "When" }), h("th", { text: "Action" }), h("th", { text: "What" }), h("th", { text: "" }))), tb)));
+    }).catch(function (e) { p.textContent = e.message; });
+  }
+  function pHealth(p) {
+    p.appendChild(h("p", { class: "mute", text: "Checking..." }));
+    healthData().then(function (d) {
+      p.textContent = "";
+      function row(l, ok, txt) { p.appendChild(h("div", {}, h("span", { class: ok ? "ok" : "bad", text: ok ? "OK   " : "FAIL " }), l + ": " + txt)); }
+      row("Database", d.db != null, d.db + " tracks");
+      row("Worker /health", !!d.worker, d.worker ? "reachable" : "not reachable");
+      if (d.err) { row("File list", false, d.err); return; }
+      row("Files in R2", true, d.files + " files");
+      row("Tracks with a missing file", d.missingFiles.length === 0, d.missingFiles.map(function (t) { return t.title; }).join(", ") || "none");
+      row("Files not used by any track (orphans, removable with purge)", d.orphans.length === 0, d.orphans.map(function (f) { return f.key; }).join(", ") || "none");
+    });
+  }
+
+  /* ---------- terminal mode ---------- */
+  function tout(t, cls) { var o = $("out"), s = h("div", { text: t }); if (cls) s.className = cls; o.appendChild(s); o.scrollTop = o.scrollHeight; }
+  function tokenize(s) {
+    var r = [], m, re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+    while ((m = re.exec(s))) r.push(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+    return r;
+  }
+  function resolve(tok) {
+    var out = [], m;
+    for (var i = 0; i < tok.length; i++) {
+      var t = tok[i];
+      if ((m = /^@(\d+)-@?(\d+)$/.exec(t))) { for (var n = +m[1]; n <= +m[2]; n++) out.push(byIdx(n)); }
+      else if ((m = /^@(\d+)$/.exec(t))) out.push(byIdx(+m[1]));
+      else if (/^[0-9a-f]{8}$/i.test(t)) {
+        var f = tracks.filter(function (x) { return x.id.slice(0, 8).toLowerCase() === t.toLowerCase(); });
+        if (f.length !== 1) throw new Error("No unique track with id " + t);
+        out.push(f[0]);
+      } else break;
+    }
+    return { rows: out, used: out.length ? i : i };
+  }
+  function byIdx(n) { var t = lastList[n - 1]; if (!t) throw new Error("@" + n + " is not in the last list. Run ls or find first."); return t; }
+  function refsAndRest(args) {
+    var tok = [], i = 0;
+    while (i < args.length && /^(@\d+(-@?\d+)?|[0-9a-f]{8})$/i.test(args[i])) tok.push(args[i++]);
+    var r = resolve(tok); if (!r.rows.length) throw new Error("Give a reference: @3, @3-@7 or an 8-character id.");
+    return { rows: r.rows, rest: args.slice(i) };
+  }
+  function list(rows) {
+    lastList = rows;
+    if (!rows.length) { tout("(nothing)", "mute"); return; }
+    rows.forEach(function (t, i) {
+      tout(("@" + (i + 1)).padEnd(5) + short(t.id) + "  " + t.lane.padEnd(6) + String(t.position).padStart(3) + "  " + fmt(t.duration).padStart(5) + "  " + (licOk(t) ? "lic " : "LIC?") + "  " + t.title + (t.artist ? " - " + t.artist : ""), licOk(t) ? "" : "warn");
+    });
+  }
+  function kv(args) {
+    var o = {}, map = { licence: "licence", lic: "licence", url: "licence_url", page: "track_url", date: "checked_on", credit: "credit" };
+    args.forEach(function (a) { var m = /^(\w+)=(.*)$/.exec(a); if (m && map[m[1]]) o[map[m[1]]] = m[2]; else throw new Error("Unknown part: " + a); });
+    return o;
+  }
+  function renumber(lane) {
+    return sortTracks(tracks).filter(function (t) { return t.lane === lane; });
+  }
+  function moveInLane(row, dir) {
+    var rows = renumber(row.lane), i = rows.findIndex(function (x) { return x.id === row.id; }), j = i + dir;
+    if (j < 0 || j >= rows.length) throw new Error("Already at the " + (dir < 0 ? "top" : "bottom") + " of " + row.lane + ".");
+    var order = rows.slice(); var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    var targets = order.filter(function (t, idx) { return t.position !== idx + 1; });
+    var pos = {}; order.forEach(function (t, idx) { pos[t.id] = idx + 1; });
+    return change(dir < 0 ? "up" : "down", "Moved " + row.title + (dir < 0 ? " up" : " down") + " in " + row.lane, targets, function (t) { return { position: pos[t.id] }; });
+  }
+  function refreshTrash() {
+    return getActs(200).then(function (acts) { trash = acts.filter(function (a) { return a.action === "rm" && !a.undone && a.undoable !== false; }); return trash; });
+  }
+
+  var HELP = [
+    "ls [lane]                 list tracks (refs @1.. come from the last list)",
+    "find <text>               search title, artist, lane",
+    "info @ref                 full details of one track",
+    "licence missing           tracks with an incomplete licence record",
+    "lic @ref licence=CC0 url=<link> page=<track page> date=YYYY-MM-DD credit=\"text\"",
+    "rename @ref <new title>   artist @ref <name>   mv @ref <sleep|calm|focus>",
+    "up @ref | down @ref       reorder inside its lane",
+    "rm @ref [--purge]         remove (file stays, undo works); --purge also deletes the file for good",
+    "trash                     removed tracks whose files are still public",
+    "purge --yes               delete files of everything in trash, cannot be undone",
+    "activity [n]  undo [id]   change log, and undo the latest (or a given #id)",
+    "health  export  clear  menu  logout",
+    "Refs: @3, @3-@7 or an 8-character track id. Ctrl+` switches mode."
+  ];
+  var hist = [], hi = 0;
+  function run(line) {
+    var a = tokenize(line); if (!a.length) return Promise.resolve();
+    var cmd = a.shift().toLowerCase(), r;
+    try {
+      switch (cmd) {
+        case "help": HELP.forEach(function (l) { tout(l); }); return Promise.resolve();
+        case "clear": $("out").textContent = ""; return Promise.resolve();
+        case "menu": setMode("menu"); return Promise.resolve();
+        case "logout": logout(); return Promise.resolve();
+        case "export": csv(); tout("Licence CSV downloaded.", "ok"); return Promise.resolve();
+        case "ls": list(a[0] ? tracks.filter(function (t) { return t.lane === a[0].toLowerCase(); }) : tracks); return Promise.resolve();
+        case "find": { var q = a.join(" ").toLowerCase(); list(tracks.filter(function (t) { return (t.title + " " + t.artist + " " + t.lane).toLowerCase().indexOf(q) >= 0; })); return Promise.resolve(); }
+        case "licence": case "license": if (a[0] === "missing") { list(tracks.filter(function (t) { return !licOk(t); })); return Promise.resolve(); } throw new Error("Try: licence missing");
+        case "info": r = refsAndRest(a); r.rows.forEach(function (t) { Object.keys(t).forEach(function (k) { tout(k.padEnd(12) + (t[k] == null ? "" : t[k])); }); tout(""); }); return Promise.resolve();
+        case "lic": r = refsAndRest(a); { var patch = kv(r.rest); if (!Object.keys(patch).length) throw new Error("Nothing to set."); return change("lic", "Licence updated for " + r.rows.length + " track(s)", r.rows, function () { return patch; }).then(function () { tout("Licence updated.", "ok"); }); }
+        case "rename": r = refsAndRest(a); if (r.rows.length !== 1 || !r.rest.length) throw new Error("Usage: rename @ref New title"); return change("edit", "Renamed " + r.rows[0].title, r.rows, function () { return { title: r.rest.join(" ") }; }).then(function () { tout("Renamed.", "ok"); });
+        case "artist": r = refsAndRest(a); if (!r.rest.length) throw new Error("Usage: artist @ref Name"); return change("edit", "Artist set on " + r.rows.length + " track(s)", r.rows, function () { return { artist: r.rest.join(" ") }; }).then(function () { tout("Artist updated.", "ok"); });
+        case "mv": r = refsAndRest(a); { var lane = (r.rest[0] || "").toLowerCase(); if (LANES.indexOf(lane) < 0) throw new Error("Lane must be sleep, calm or focus."); var cnt = tracks.filter(function (t) { return t.lane === lane; }).length; return change("mv", "Moved " + r.rows.length + " track(s) to " + lane, r.rows, function () { return { lane: lane, position: ++cnt }; }).then(function () { tout("Moved to " + lane + ". Note: the audio file keeps its old folder name, which is fine.", "ok"); }); }
+        case "up": case "down": r = refsAndRest(a); if (r.rows.length !== 1) throw new Error("One track at a time."); return moveInLane(r.rows[0], cmd === "up" ? -1 : 1).then(function () { tout("Moved " + cmd + ".", "ok"); });
+        case "rm": { var purge = a.indexOf("--purge") >= 0; r = refsAndRest(a.filter(function (x) { return x !== "--purge"; })); return removeTracks(r.rows, purge).then(function () { tout(purge ? "Removed and files purged. This cannot be undone." : "Removed. Files kept (still public by link until purged). Undo with: undo", purge ? "warn" : "ok"); }); }
+        case "trash": return refreshTrash().then(function (t) { if (!t.length) tout("Trash is empty.", "mute"); t.forEach(function (x) { x.before.forEach(function (b) { tout("#" + x.id + "  " + b.title + "  " + b.audio_path); }); }); });
+        case "purge": if (a[0] !== "--yes") throw new Error("This deletes files for good. Run: purge --yes"); return refreshTrash().then(function (t) {
+          var paths = []; t.forEach(function (x) { x.before.forEach(function (b) { paths.push(b.audio_path); }); });
+          if (!paths.length) { tout("Nothing to purge.", "mute"); return; }
+          return purgeFiles(paths, paths.length + " file(s)").then(function () { return Promise.all(t.map(function (x) { return api("admin_activity?id=eq." + x.id, { method: "PATCH", body: { undoable: false } }); })); }).then(function () { tout("Purged " + paths.length + " file(s). Cannot be undone.", "warn"); });
+        });
+        case "activity": return getActs(parseInt(a[0], 10) || 15).then(function (rows) { rows.forEach(function (x) { tout("#" + x.id + "  " + new Date(x.at).toLocaleString() + "  " + x.action.padEnd(6) + x.label + (x.undone ? "  [undone]" : x.undoable ? "" : "  [not undoable]"), x.undone ? "mute" : ""); }); });
+        case "undo": return getActs(100).then(function (rows) {
+          var id = a[0] ? parseInt(String(a[0]).replace("#", ""), 10) : null;
+          var t = rows.filter(function (x) { return (id ? x.id === id : true) && x.undoable && !x.undone && x.action !== "undo"; })[0];
+          if (!t) throw new Error("Nothing to undo.");
+          return undoAct(t).then(function () { tout("Undid #" + t.id + ": " + t.label, "ok"); });
+        });
+        case "health": return healthData().then(function (d) {
+          tout("database       " + (d.db != null ? d.db + " tracks" : "FAIL"), d.db != null ? "ok" : "bad");
+          tout("worker         " + (d.worker ? "reachable" : "NOT reachable"), d.worker ? "ok" : "bad");
+          if (d.err) { tout("file list      " + d.err, "bad"); return; }
+          tout("files in R2    " + d.files);
+          tout("missing files  " + (d.missingFiles.map(function (t) { return t.title; }).join(", ") || "none"), d.missingFiles.length ? "bad" : "ok");
+          tout("orphan files   " + (d.orphans.map(function (f) { return f.key; }).join(", ") || "none"), d.orphans.length ? "warn" : "ok");
+        });
+        default: throw new Error("Unknown command: " + cmd + ". Type help.");
+      }
+    } catch (e) { tout(e.message, "bad"); return Promise.resolve(); }
+  }
+  $("tIn").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      var v = this.value; this.value = ""; if (!v.trim()) return;
+      hist.push(v); hi = hist.length; tout("> " + v, "acc");
+      run(v).catch(function (er) { tout(er.message, "bad"); });
+    } else if (e.key === "ArrowUp") { if (hi > 0) { hi--; this.value = hist[hi]; } e.preventDefault(); }
+    else if (e.key === "ArrowDown") { if (hi < hist.length - 1) { hi++; this.value = hist[hi]; } else { hi = hist.length; this.value = ""; } e.preventDefault(); }
+  });
+
+  /* ---------- boot ---------- */
+  var old = loadSess();
+  if (old && C.SUPABASE_URL) { sess = old; loadTracks().then(enter).catch(function () { sess = null; lgBoot(); }); } else lgBoot();
+})();
+</script>
+</body>
+</html>
