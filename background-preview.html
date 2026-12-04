@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Race backgrounds preview</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px system-ui,sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;border-radius:16px;background:rgba(0,0,0,.55)}
+button,select{font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:40px;padding:0 14px}
+button[aria-pressed=true]{border-color:#ff3c82;color:#ff3c82}
+label{display:flex;align-items:center;gap:6px}
+</style></head><body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="bar" role="group" aria-label="Preview controls">
+ <button data-l="slow" aria-pressed="true">Slow</button><button data-l="cool" aria-pressed="false">Cool</button><button data-l="hype" aria-pressed="false">Hype</button>
+ <label>Motion <select id="m"><option>full</option><option>low</option><option>off</option></select></label>
+ <label>Level <input id="lv" type="range" min="0" max="100" value="0"></label>
+</div>
+<script src="nightrace-backgrounds.js"></script>
+<script>
+var bg=NRBackground.init(document.getElementById("bg"));bg.set("slow");
+document.querySelectorAll("button[data-l]").forEach(function(b){b.onclick=function(){bg.set(b.dataset.l);document.querySelectorAll("button[data-l]").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
+document.getElementById("m").onchange=function(){bg.setMode(this.value)};
+document.getElementById("lv").oninput=function(){bg.setLevel(this.value/100)};
+</script></body></html>
