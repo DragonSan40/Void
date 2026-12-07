@@ -377,23 +377,76 @@ window.VOID_ADMIN_CONFIG = {
     });
     p.appendChild(f);
   }
-  function pUpload(p) {
-    var f = h("form", { class: "f" },
-      h("label", { class: "full" }, "Audio file", h("input", { name: "file", type: "file", accept: "audio/*", required: "" })),
-      field("Title", "title", ""), field("Artist", "artist", ""), field("Lane", "lane", "sleep", null, LANES),
-      field("Licence (CC0, CC BY 4.0 ...)", "licence", ""), field("Licence link", "licence_url", "", "url"), field("The song's OWN page (not a search result)", "track_url", "", "url"),
-      field("Date checked", "checked_on", new Date().toISOString().slice(0, 10), "date"), h("div", { class: "full" }, field("Credit text shown in the player", "credit", "")),
-      h("p", { class: "full mute", text: "Licence, both links and the date are required before anything is uploaded." }),
-      h("div", { class: "full" }, h("button", { class: "btn on", type: "submit", text: "Upload" }), " ", h("span", { id: "upMsg", class: "mute" })));
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var file = f.elements.file.files[0]; if (!file) return;
-      var v = formVals(f), msg = $("upMsg"), btn = f.querySelector("button[type=submit]");
-      btn.disabled = true; msg.className = "mute"; msg.textContent = "Uploading...";
-      uploadTrack(file, v).then(function (r) { msg.className = "ok"; msg.textContent = "Added " + r.title + "."; f.reset(); }).catch(function (er) { msg.className = "bad"; msg.textContent = er.message; }).then(function () { btn.disabled = false; });
-    });
-    p.appendChild(f);
+  /* ----- filename parsing: "Song name - Artist - cc" ----- */
+  function normLicence(raw) {
+    var t = String(raw || "").toLowerCase().replace(/[\s_]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    var k = t.replace(/-/g, "");
+    if (/^cc0(1\.0|1)?$|^cczero$|^publicdomain$/.test(k)) return { licence: "CC0", url: "https://creativecommons.org/publicdomain/zero/1.0/" };
+    var m = /^cc(by(?:nc)?(?:sa|nd)?)(\d(?:\.\d)?)?$/.exec(k);
+    if (!m) return { licence: "", url: "" };
+    var kind = m[1].replace("by", "by-").replace(/^by-$/, "by").replace(/-nc/, "-nc").replace(/(nc)(sa|nd)/, "$1-$2").replace(/by-(sa|nd)/, "by-$1");
+    kind = kind.replace(/^by-$/, "by");
+    var ver = m[2] ? (m[2].indexOf(".") < 0 ? m[2] + ".0" : m[2]) : "";
+    var label = "CC " + kind.toUpperCase() + (ver ? " " + ver : "");
+    return { licence: label, url: ver ? "https://creativecommons.org/licenses/" + kind + "/" + ver + "/" : "" };
   }
+  function parseName(filename) {
+    var base = filename.replace(/\.[^.]+$/, "").replace(/_/g, " ").trim();
+    var parts = base.split(/\s+[-–—]\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    parts[0] = (parts[0] || base).replace(/^\d{1,3}\s*\.\s+/, "");
+    if (parts.length > 1) parts[0] = parts[0].replace(/^\d{1,3}\s*-\s+/, "");
+    var title = parts[0] || base, artist = parts[1] || "", cc = parts[2] || "";
+    if (parts.length === 2 && normLicence(parts[1]).licence) { cc = parts[1]; artist = ""; }
+    var L = normLicence(cc);
+    return { title: title, artist: artist, licence: L.licence, licence_url: L.url, rawCc: cc };
+  }
+  function creditFor(t, a, l) { return t ? '"' + t + '"' + (a ? " by " + a : "") + (l ? " (" + l + ")" : "") : ""; }
+
+  function pUpload(p) {
+    var rows = [];
+    var laneSel = h("select", { "aria-label": "Lane for new files" }); LANES.forEach(function (l) { laneSel.appendChild(h("option", { value: l, text: l })); });
+    var fileIn = h("input", { type: "file", accept: "audio/*", multiple: "", "aria-label": "Choose audio files" });
+    var list = h("div"), msg = h("p", { class: "mute" });
+    var upBtn = h("button", { class: "btn on", type: "button", text: "Upload all", disabled: "" });
+    p.appendChild(h("p", { class: "mute", text: "Name files like:  Song name - Artist - CC0   or   Song name - Artist - CC BY 4.0. Title, artist, licence and credit are filled in for you. You still add each song's own page link (and the licence link when not filled), because a filename cannot prove a licence." }));
+    p.appendChild(h("div", { class: "f" }, h("label", {}, "Lane for these files", laneSel), h("label", { class: "full" }, "Audio files (you can pick many)", fileIn)));
+    p.appendChild(list); p.appendChild(h("div", { style: "margin-top:12px" }, upBtn, " ", msg));
+
+    function getV(r) { var o = {}; Array.prototype.forEach.call(r.el.querySelectorAll("[name]"), function (x) { o[x.name] = x.value.trim(); }); return o; }
+    function dupe(v) { return tracks.some(function (t) { return t.title.toLowerCase() === v.title.toLowerCase() && (t.artist || "").toLowerCase() === (v.artist || "").toLowerCase(); }); }
+    function addRow(file) {
+      var pr = parseName(file.name), today = new Date().toISOString().slice(0, 10);
+      var el = h("form", { class: "f qrow", style: "margin-bottom:12px" },
+        h("div", { class: "full" }, h("b", { text: file.name }), " ", h("span", { class: "mute rs" })),
+        field("Title", "title", pr.title), field("Artist", "artist", pr.artist), field("Lane", "lane", laneSel.value, null, LANES),
+        field("Licence", "licence", pr.licence), field("Licence link", "licence_url", pr.licence_url, "url"), field("This song's OWN page", "track_url", "", "url"),
+        field("Date checked", "checked_on", today, "date"), h("div", { class: "full" }, field("Credit text", "credit", creditFor(pr.title, pr.artist, pr.licence))),
+        h("div", { class: "full" }, h("button", { class: "btn", type: "button", text: "Remove from queue", on: { click: function () { rows = rows.filter(function (x) { return x !== r; }); el.remove(); sync(); } } })));
+      el.addEventListener("submit", function (e) { e.preventDefault(); });
+      // keep the credit in step with title/artist/licence until it is edited by hand
+      var credit = el.querySelector("[name=credit]"), hand = false;
+      credit.addEventListener("input", function () { hand = true; });
+      ["title", "artist", "licence"].forEach(function (n) { el.querySelector("[name=" + n + "]").addEventListener("input", function () { if (!hand) { var v = getV(r); credit.value = creditFor(v.title, v.artist, v.licence); } }); });
+      var r = { file: file, el: el, st: el.querySelector(".rs"), done: false };
+      if (!pr.licence) r.st.textContent = pr.rawCc ? "Could not read licence \"" + pr.rawCc + "\". Fill it in." : "No licence in the name. Fill it in.";
+      rows.push(r); list.appendChild(el);
+    }
+    function sync() { upBtn.disabled = !rows.some(function (r) { return !r.done; }); }
+    fileIn.addEventListener("change", function () { Array.prototype.forEach.call(fileIn.files, addRow); fileIn.value = ""; sync(); });
+    upBtn.addEventListener("click", function () {
+      upBtn.disabled = true; msg.textContent = ""; var okN = 0, skipN = 0;
+      rows.filter(function (r) { return !r.done; }).reduce(function (pr, r) {
+        return pr.then(function () {
+          var v = getV(r); r.st.className = "mute rs";
+          if (dupe(v)) { r.st.className = "warn rs"; r.st.textContent = "Already in the library, skipped."; skipN++; return; }
+          r.st.textContent = "Uploading...";
+          return uploadTrack(r.file, v).then(function () { r.done = true; okN++; r.st.className = "ok rs"; r.st.textContent = "Uploaded."; r.el.querySelectorAll("input,select,button").forEach(function (x) { x.disabled = true; }); })
+            .catch(function (e) { skipN++; r.st.className = "bad rs"; r.st.textContent = e.message; });
+        });
+      }, Promise.resolve()).then(function () { msg.className = skipN ? "warn" : "ok"; msg.textContent = okN + " uploaded" + (skipN ? ", " + skipN + " need attention (see above)." : "."); sync(); });
+    });
+  }
+
   function pActivity(p) {
     p.appendChild(h("p", { class: "mute", text: "Loading..." }));
     getActs(40).then(function (rows) {
