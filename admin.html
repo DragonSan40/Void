@@ -541,6 +541,7 @@ window.VOID_ADMIN_CONFIG = {
     "trash                     removed tracks whose files are still public",
     "purge --yes               delete files of everything in trash, cannot be undone",
     "activity [n]  undo [id]   change log, and undo the latest (or a given #id)",
+    "whoami                    show the logged-in email and uid (must match ADMIN_USER_ID)",
     "health  export  clear  menu  logout",
     "Refs: @3, @3-@7 or an 8-character track id. Ctrl+` switches mode."
   ];
@@ -554,6 +555,7 @@ window.VOID_ADMIN_CONFIG = {
         case "clear": $("out").textContent = ""; return Promise.resolve();
         case "menu": setMode("menu"); return Promise.resolve();
         case "logout": logout(); return Promise.resolve();
+        case "whoami": tout("email  " + (sess.email || "?")); tout("uid    " + (sess.uid || "?")); tout("The Worker variable ADMIN_USER_ID and the SQL policies must use exactly this uid.", "mute"); return Promise.resolve();
         case "export": csv(); tout("Licence CSV downloaded.", "ok"); return Promise.resolve();
         case "ls": list(a[0] ? tracks.filter(function (t) { return t.lane === a[0].toLowerCase(); }) : tracks); return Promise.resolve();
         case "find": { var q = a.join(" ").toLowerCase(); list(tracks.filter(function (t) { return (t.title + " " + t.artist + " " + t.lane).toLowerCase().indexOf(q) >= 0; })); return Promise.resolve(); }
