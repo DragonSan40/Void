@@ -243,7 +243,11 @@ window.VOID_ADMIN_CONFIG = {
     return audioDuration(file).then(function (dur) {
       return worker("/upload?key=" + encodeURIComponent(key), { method: "PUT", headers: { "Content-Type": file.type || "audio/mpeg" }, body: file }).then(function () {
         var pos = tracks.filter(function (t) { return t.lane === m.lane; }).length + 1;
-        return addTrack({ title: m.title, artist: m.artist || "", lane: m.lane, audio_path: key, duration: dur, position: pos, credit: m.credit || "", licence: m.licence, licence_url: m.licence_url, track_url: m.track_url, checked_on: m.checked_on });
+        return addTrack({ title: m.title, artist: m.artist || "", lane: m.lane, audio_path: key, duration: dur, position: pos, credit: m.credit || "", licence: m.licence, licence_url: m.licence_url, track_url: m.track_url, checked_on: m.checked_on })
+          .catch(function (e) {
+            // the database refused the row: do not leave an orphan file behind
+            return worker("/file?key=" + encodeURIComponent(key), { method: "DELETE" }).catch(function () {}).then(function () { throw new Error(e.message + " (the uploaded file was removed again)"); });
+          });
       });
     });
   }
@@ -540,6 +544,7 @@ window.VOID_ADMIN_CONFIG = {
     "rm @ref [--purge]         remove (file stays, undo works); --purge also deletes the file for good",
     "trash                     removed tracks whose files are still public",
     "purge --yes               delete files of everything in trash, cannot be undone",
+    "purge orphans [--yes]     list, then delete, files in R2 that no track uses",
     "activity [n]  undo [id]   change log, and undo the latest (or a given #id)",
     "whoami                    show the logged-in email and uid (must match ADMIN_USER_ID)",
     "health  export  clear  menu  logout",
@@ -568,7 +573,16 @@ window.VOID_ADMIN_CONFIG = {
         case "up": case "down": r = refsAndRest(a); if (r.rows.length !== 1) throw new Error("One track at a time."); return moveInLane(r.rows[0], cmd === "up" ? -1 : 1).then(function () { tout("Moved " + cmd + ".", "ok"); });
         case "rm": { var purge = a.indexOf("--purge") >= 0; r = refsAndRest(a.filter(function (x) { return x !== "--purge"; })); return removeTracks(r.rows, purge).then(function () { tout(purge ? "Removed and files purged. This cannot be undone." : "Removed. Files kept (still public by link until purged). Undo with: undo", purge ? "warn" : "ok"); }); }
         case "trash": return refreshTrash().then(function (t) { if (!t.length) tout("Trash is empty.", "mute"); t.forEach(function (x) { x.before.forEach(function (b) { tout("#" + x.id + "  " + b.title + "  " + b.audio_path); }); }); });
-        case "purge": if (a[0] !== "--yes") throw new Error("This deletes files for good. Run: purge --yes"); return refreshTrash().then(function (t) {
+        case "purge": if (a[0] === "orphans") {
+          return healthData().then(function (d) {
+            if (d.err) throw new Error(d.err);
+            if (!d.orphans.length) { tout("No orphan files.", "ok"); return; }
+            if (a.indexOf("--yes") < 0) { d.orphans.forEach(function (f) { tout("orphan  " + f.key); }); tout("Delete these for good with: purge orphans --yes", "warn"); return; }
+            var paths = d.orphans.map(function (f) { return f.key; });
+            return purgeFiles(paths, paths.length + " orphan file(s)").then(function () { tout("Purged " + paths.length + " orphan file(s). Cannot be undone.", "warn"); });
+          });
+        }
+        if (a[0] !== "--yes") throw new Error("This deletes files for good. Run: purge --yes"); return refreshTrash().then(function (t) {
           var paths = []; t.forEach(function (x) { x.before.forEach(function (b) { paths.push(b.audio_path); }); });
           if (!paths.length) { tout("Nothing to purge.", "mute"); return; }
           return purgeFiles(paths, paths.length + " file(s)").then(function () { return Promise.all(t.map(function (x) { return api("admin_activity?id=eq." + x.id, { method: "PATCH", body: { undoable: false } }); })); }).then(function () { tout("Purged " + paths.length + " file(s). Cannot be undone.", "warn"); });
