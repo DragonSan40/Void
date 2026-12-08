@@ -1,0 +1,913 @@
+{
+ "updated": "2026-12-08",
+ "artists": [
+  {
+   "name": "Scott Buckley",
+   "url": "https://www.scottbuckley.com.au"
+  },
+  {
+   "name": "Chris Zabriskie",
+   "url": "https://www.chriszabriskie.com"
+  },
+  {
+   "name": "John Bartmann",
+   "url": "https://johnbartmann.bandcamp.com"
+  }
+ ],
+ "lanes": [
+  {
+   "id": "sleep",
+   "name": "Sleep",
+   "tracks": [
+    {
+     "title": "Hiraeth",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/hiraeth/",
+     "credit": "'Hiraeth' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "The Things That Keep Us Here",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/the-things-that-keep-us-here/",
+     "credit": "'The Things That Keep Us Here' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "At The End Of All Things",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/at-the-end-of-all-things/",
+     "credit": "'At The End Of All Things' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Aurora",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/aurora",
+     "credit": "'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Shadows and Dust",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/shadows-and-dust/",
+     "credit": "'Shadows and Dust' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Cirrus",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/cirrus/",
+     "credit": "'Cirrus' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Adrift Among Infinite Stars",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/adrift-among-infinite-stars/",
+     "credit": "'Adrift Among Infinite Stars' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Sleeping Giant",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Sleeping Giant' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Submerged",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Submerged' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Memory Shores",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Memory Shores' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Cold Morning",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Cold Morning' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Foggy Trees",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Foggy Trees' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Healing Ground",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Healing Ground' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Ethereal Moments",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Ethereal Moments' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Starbeams",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Starbeams' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Above The Clouds",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Above The Clouds' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Unfoldment, Revealment, Evolution, Exposition, Integration, Arson",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Unfoldment, Revealment, Evolution, Exposition, Integration, Arson' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Out of the Skies, Under the Earth",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Out of the Skies, Under the Earth' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Is That You or Are You You?",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Is That You or Are You You?' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "The Dark Glow of the Mountains",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/darkglow/",
+     "credit": "'The Dark Glow of the Mountains' by Chris Zabriskie - Creative Commons Attribution"
+    }
+   ]
+  },
+  {
+   "id": "calm",
+   "name": "Calm",
+   "tracks": [
+    {
+     "title": "Wildflowers",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/wildflowers/",
+     "credit": "'Wildflowers' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Chasing Daylight",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/chasing-daylight/",
+     "credit": "'Chasing Daylight' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "A Kind Of Hope",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/a-kind-of-hope/",
+     "credit": "'A Kind Of Hope' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Amberlight",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/amberlight/",
+     "credit": "'Amberlight' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Echoes Of Home",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/echoes-of-home/",
+     "credit": "'Echoes Of Home' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Snowfall",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/snowfall/",
+     "credit": "'Snowfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Discovery",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/discovery/",
+     "credit": "'Discovery' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Meanwhile",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/meanwhile/",
+     "credit": "'Meanwhile' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Reawakening",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/reawakening/",
+     "credit": "'Reawakening' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Within Our Nature",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/within-our-nature/",
+     "credit": "'Within Our Nature' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Simplicity",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/simplicity/",
+     "credit": "'Simplicity' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Echoes",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/echoes/",
+     "credit": "'Echoes' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Nostalgia",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Nostalgia' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Secret Wish",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Secret Wish' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Edge Of The Sky",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Edge Of The Sky' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Glass Bell",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Glass Bell' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Ice Crystal Harp",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Ice Crystal Harp' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Riverside Retreat",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Riverside Retreat' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Innocent Jade",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Innocent Jade' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Aetherbells",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Aetherbells' by John Bartmann (Bandcamp)"
+    }
+   ]
+  },
+  {
+   "id": "focus",
+   "name": "Focus",
+   "tracks": [
+    {
+     "title": "Machina",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/machina",
+     "credit": "'Machina' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Effervescence",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/effervescence/",
+     "credit": "'Effervescence' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Undertow",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/undertow/",
+     "credit": "'Undertow' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Life in Motion",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/life-in-motion/",
+     "credit": "'Life in Motion' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Phase Shift",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/phase-shift/",
+     "credit": "'Phase Shift' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Cicadas",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/cicadas/",
+     "credit": "'Cicadas' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "The Long Dark",
+     "artist": "Scott Buckley",
+     "licence": [
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.scottbuckley.com.au/library/the-long-dark/",
+     "credit": "'The Long Dark' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    {
+     "title": "Readers! Do You Read?",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Readers! Do You Read?' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "What True Self? Feels Bogus, Let's Watch Jason X",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'What True Self? Feels Bogus, Let's Watch Jason X' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Chance, Luck, Errors in Nature, Destruction as a Finale",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Chance, Luck, Errors in Nature, Destruction as a Finale' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Virtues Inherited, Vices Passed On",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/reappear",
+     "credit": "'Virtues Inherited, Vices Passed On' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Brethren, Arise",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/darkglow/",
+     "credit": "'Brethren, Arise' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "I Need to Start Writing Things Down",
+     "artist": "Chris Zabriskie",
+     "licence": [
+      {
+       "text": "CC BY",
+       "url": "https://creativecommons.org/share-your-work/cclicenses/"
+      }
+     ],
+     "licence_note": "",
+     "source": "https://www.chriszabriskie.com/darkglow/",
+     "credit": "'I Need to Start Writing Things Down' by Chris Zabriskie - Creative Commons Attribution"
+    },
+    {
+     "title": "Background Scan",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Background Scan' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Particle Worlds",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Particle Worlds' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Light Particles",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Light Particles' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Hemispheres",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Hemispheres' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Calabi Yau",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Calabi Yau' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Outer Scrolls",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Outer Scrolls' by John Bartmann (Bandcamp)"
+    },
+    {
+     "title": "Sanza Waves",
+     "artist": "John Bartmann",
+     "licence": [
+      {
+       "text": "CC0",
+       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+       "text": "CC BY 4.0",
+       "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+     ],
+     "licence_note": ", credited",
+     "source": "https://johnbartmann.bandcamp.com/album/100-ambient-atmospheric-audio-drama-soundtracks-straylight-drones",
+     "credit": "'Sanza Waves' by John Bartmann (Bandcamp)"
+    }
+   ]
+  }
+ ]
+}

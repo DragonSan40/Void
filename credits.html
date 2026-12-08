@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Credits - Void</title>
+<meta name="description" content="Every track on Void, with its artist, Creative Commons licence and source.">
+<meta name="theme-color" content="#05060d">
+<link rel="canonical" href="https://void.pacecorp.in/credits.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#05060d;--fg:#e8ecf6;--mute:#a4adc4;--line:rgba(255,255,255,.12);--accent:#8fa4ff;--panel:rgba(12,15,28,.72)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.6 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(900px 500px at 78% -5%,rgba(60,76,170,.28),transparent 70%),radial-gradient(700px 500px at 5% 40%,rgba(40,150,160,.12),transparent 70%),linear-gradient(#05060d,#0a0d1c 60%,#05060d);
+  background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:#b9c6ff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-60px;background:#0b0e1a;border:1px solid var(--accent);padding:8px 14px;border-radius:10px;z-index:10}
+.skip:focus{top:12px}
+.wrap{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.brand{font-size:22px;letter-spacing:.32em;font-weight:600;text-transform:uppercase;color:var(--fg);text-decoration:none}
+.by{display:block;font-size:11px;letter-spacing:.08em;color:var(--mute);margin-top:-2px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}
+h1{font-size:30px;line-height:1.2;margin:8px 0 12px;font-weight:600}
+.lead{margin:0 0 10px;color:var(--fg)}
+.artists{margin:0 0 18px;color:var(--mute)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}
+.jump span{color:var(--mute);margin-left:6px;font-size:14px}
+section{margin:0 0 30px}
+h2{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;font-weight:600;scroll-margin-top:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.track{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px}
+.track p{margin:0}
+.head{font-size:17px;overflow-wrap:anywhere}
+.t{font-weight:600}
+.who{color:var(--mute)}
+.meta{margin-top:4px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute)}
+.attr{margin-top:8px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.status{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
+.upd{text-align:center;color:var(--mute);font-size:14px;margin:0 0 14px}
+@media (max-width:420px){h1{font-size:26px}.head{font-size:16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the credits</a>
+<div class="wrap">
+  <header>
+    <div><a class="brand" href="./">Void</a><span class="by">powered by pacecorp</span></div>
+    <a class="back" href="./">Back to the player</a>
+  </header>
+
+  <main id="main">
+    <h1>Credits</h1>
+    <p class="lead">All music on Void is free to use under Creative Commons licences, and every track is credited here.</p>
+    <p class="artists" id="artists"></p>
+    <nav aria-label="Jump to a lane"><ul class="jump" id="jump"></ul></nav>
+    <div id="lists" aria-live="polite">
+      <p class="status" id="status">Loading the credits...</p>
+    </div>
+    <noscript><p class="status">This page needs JavaScript to show the track list. The music is by Scott Buckley, Chris Zabriskie and John Bartmann, all under Creative Commons licences.</p></noscript>
+  </main>
+
+  <p class="upd" id="upd"></p>
+  <footer>
+    <a href="./">Void</a>
+    <a href="https://nightrace.pacecorp.in">Night Race</a>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+</div>
+
+<script>
+/* Reads credits.json from this same site. No third-party requests, no cookies, nothing stored about visitors. */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // only plain web links are ever turned into hrefs
+  function safe(u) { return typeof u === "string" && /^https?:\/\/[^\s]+$/i.test(u) ? u : ""; }
+  function link(text, url, label) {
+    var u = safe(url);
+    if (!u) return el("span", null, text);
+    var a = el("a", null, text);
+    a.href = u; a.rel = "noopener noreferrer"; a.referrerPolicy = "no-referrer";
+    if (label) a.setAttribute("aria-label", label);
+    return a;
+  }
+  function host(u) { return String(u).replace(/^https?:\/\/(www\.)?/i, "").replace(/\/.*$/, ""); }
+  function fail() {
+    var s = $("status");
+    s.textContent = "The credits list could not be loaded just now. Please try again later.";
+  }
+
+  function render(d) {
+    // artists line
+    var ar = $("artists"), list = d.artists || [];
+    if (list.length) {
+      ar.appendChild(document.createTextNode("Music by "));
+      list.forEach(function (a, i) {
+        if (i > 0) ar.appendChild(document.createTextNode(i === list.length - 1 ? " and " : ", "));
+        ar.appendChild(link(a.name, a.url, a.url ? a.name + " (" + host(a.url) + ")" : null));
+        if (safe(a.url)) ar.appendChild(document.createTextNode(" (" + host(a.url) + ")"));
+      });
+      ar.appendChild(document.createTextNode("."));
+    }
+
+    var box = $("lists"), jump = $("jump");
+    box.textContent = "";
+    (d.lanes || []).forEach(function (lane) {
+      var tracks = lane.tracks || [];
+      var li = el("li"), a = el("a", null, lane.name);
+      a.href = "#" + lane.id;
+      a.appendChild(el("span", null, "(" + tracks.length + ")"));
+      li.appendChild(a); jump.appendChild(li);
+
+      var sec = el("section"), h = el("h2", null, lane.name);
+      h.id = lane.id; sec.appendChild(h);
+      sec.setAttribute("aria-labelledby", lane.id);
+      var ol = el("ol");
+      tracks.forEach(function (t) {
+        var item = el("li", "track");
+        var head = el("p", "head");
+        head.appendChild(el("span", "t", t.title));
+        head.appendChild(el("span", "who", " by " + t.artist));
+        item.appendChild(head);
+
+        var meta = el("p", "meta"), lic = el("span");
+        lic.appendChild(document.createTextNode("Licence: "));
+        (t.licence || []).forEach(function (p, i) {
+          if (i > 0) lic.appendChild(document.createTextNode(" / "));
+          lic.appendChild(link(p.text, p.url, p.text + " licence text"));
+        });
+        if (t.licence_note) lic.appendChild(document.createTextNode(t.licence_note));
+        meta.appendChild(lic);
+        var src = el("span");
+        src.appendChild(link("Source", t.source, "Source: " + t.title));
+        meta.appendChild(src);
+        item.appendChild(meta);
+
+        var attr = el("p", "attr", t.credit);
+        item.appendChild(attr);
+        ol.appendChild(item);
+      });
+      sec.appendChild(ol);
+      box.appendChild(sec);
+    });
+
+    if (d.updated) {
+      var dt = new Date(d.updated + "T00:00:00Z");
+      if (!isNaN(dt)) $("upd").textContent = "Last updated " + dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + ".";
+    }
+  }
+
+  fetch("credits.json", { cache: "no-cache", credentials: "omit" })
+    .then(function (r) { if (!r.ok) throw new Error("bad status"); return r.json(); })
+    .then(render)
+    .catch(fail);
+})();
+</script>
+</body>
+</html>

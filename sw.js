@@ -1,8 +1,8 @@
 /* Void service worker: offline app shell only.
    Never caches audio, the track list or anything from another origin (Supabase, R2, Worker).
    Bump VERSION when you change index.html, so installed copies update. */
-var VERSION = "void-v2";
-var SHELL = ["./", "index.html", "privacy.html", "404.html", "manifest.json", "icon-192.png", "icon-512.png", "favicon.png"];
+var VERSION = "void-v3";
+var SHELL = ["./", "index.html", "privacy.html", "credits.html", "credits.json", "404.html", "manifest.json", "icon-192.png", "icon-512.png", "favicon.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
@@ -24,6 +24,13 @@ self.addEventListener("fetch", function (e) {
     e.respondWith(
       fetch(req).then(function (r) { var copy = r.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); return r; })
         .catch(function () { return caches.match(req).then(function (m) { return m || caches.match("index.html"); }); })
+    );
+    return;
+  }
+  if (url.pathname.endsWith(".json")) {                                       // data files: always try fresh first
+    e.respondWith(
+      fetch(req).then(function (r) { if (r && r.ok) { var copy = r.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); } return r; })
+        .catch(function () { return caches.match(req); })
     );
     return;
   }

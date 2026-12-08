@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ic svg.st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .btn:hover{border-color:rgba(255,255,255,.25)}
+a.btn{text-decoration:none;color:var(--fg)}
 .btn[aria-pressed="true"],.btn.on{border-color:var(--accent);color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
@@ -158,6 +159,7 @@ body[data-screen="black"] #wake{display:block}
 
   <footer>
     <a href="https://nightrace.pacecorp.in">Night Race</a>
+    <a href="credits.html">Credits</a>
     <a href="privacy.html">Privacy</a>
   </footer>
 </div>
@@ -189,6 +191,7 @@ body[data-screen="black"] #wake{display:block}
       <select id="setMotion"><option value="full">Full</option><option value="low">Gentle</option><option value="off">Off</option></select></div>
     <div class="field"><label for="setShuffle">Shuffle</label><input type="checkbox" id="setShuffle"></div>
     <div class="field"><label>Welcome guide</label><button class="btn" id="btnBrief" type="button">Show again</button></div>
+    <div class="field"><label>Music credits<small>Every track, its artist and licence.</small></label><a class="btn" href="credits.html">Open credits</a></div>
   </section>
 
   <section class="sheet" id="sheet-install" role="dialog" aria-modal="true" aria-labelledby="h-install">
@@ -839,7 +842,7 @@ window.VOID_CONFIG = {
     $("layer").classList.add("open");
     $("sheet-" + id).classList.add("open");
     $("app").setAttribute("inert", "");
-    var f = $("sheet-" + id).querySelector("button,select,input");
+    var f = $("sheet-" + id).querySelector("button,select,input,a[href]");
     if (f) f.focus();
   }
   function closeSheet(keep) {
@@ -860,7 +863,7 @@ window.VOID_CONFIG = {
     if (!openId) return;
     if (e.key === "Escape") { e.preventDefault(); if (openId === "brief") { S.briefed = true; save(); } closeSheet(); return; }
     if (e.key === "Tab") {
-      var els = $("sheet-" + openId).querySelectorAll("button,select,input"), a = [];
+      var els = $("sheet-" + openId).querySelectorAll("button,select,input,a[href]"), a = [];
       els.forEach(function (x) { if (!x.disabled) a.push(x); });
       if (!a.length) return;
       var first = a[0], last = a[a.length - 1];
