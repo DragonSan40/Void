@@ -2,23 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lost in the void - Void</title>
+<meta name="description" content="This page could not be found.">
+<meta name="theme-color" content="#05060d">
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://void.pacecorp.in/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
 <style>
-html,body{height:100%;margin:0}
-body{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#0d1230,#05060d 70%);color:#e8ecf6;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}
-h1{letter-spacing:.3em;text-transform:uppercase;font-size:22px;margin:0 0 8px}
-p{color:#98a1b8;margin:0 0 20px}
-a{display:inline-block;padding:12px 22px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#8fa4ff;text-decoration:none}
-a:focus-visible{outline:2px solid #8fa4ff;outline-offset:2px}
+:root{--bg:#05060d;--fg:#e8ecf6;--mute:#a4adc4;--line:rgba(255,255,255,.12);--accent:#8fa4ff;--panel:rgba(12,15,28,.72)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.65 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(#05060d,#0a0d1c 60%,#05060d);-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:#b9c6ff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-70px;background:#0b0e1a;border:1px solid var(--accent);padding:8px 14px;border-radius:10px;z-index:10}
+.skip:focus{top:12px}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));overflow-x:clip}
+/* masthead */
+.mast{position:relative;isolation:isolate;text-align:center;padding:18px 6px 6px}
+.brand{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.wm{width:150px;height:auto;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:miter;stroke-linecap:butt;filter:drop-shadow(0 0 14px rgba(143,164,255,.32))}
+.wm .o{stroke:var(--accent)}
+.by{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.by img{height:13px;width:auto;display:block}
+.halo{position:absolute;left:50%;top:56%;width:340px;height:340px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;overflow:visible}
+.halo circle{fill:none;stroke:var(--accent)}
+.halo .spin{transform-origin:170px 170px;animation:spin 160s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.halo .spin{animation:none}}
+.nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 26px;padding:0;list-style:none}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill:hover{border-color:rgba(255,255,255,.3);color:var(--fg)}
+.pill[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
+/* content */
+h1{font-size:30px;line-height:1.2;margin:4px 0 12px;font-weight:600;text-align:center}
+.lead{margin:0 auto 14px;max-width:34em;text-align:center}
+.artists{margin:0 auto 20px;max-width:34em;text-align:center;color:var(--mute)}
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}
+.jump span{color:var(--mute);margin-left:6px;font-size:14px}
+section{margin:0 0 30px}
+h2{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;font-weight:600;scroll-margin-top:12px}
+h3{font-size:18px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.panel,.track{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 18px;margin:0 0 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.panel p:last-child{margin-bottom:0}
+.track{margin:0;padding:14px 16px}
+.track p{margin:0}
+.head{font-size:17px;overflow-wrap:anywhere}
+.t{font-weight:600}
+.who{color:var(--mute)}
+.meta{margin-top:4px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute)}
+.attr{margin-top:8px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.status{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.lanes3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0 0 12px}
+.lanes3 .panel{margin:0}
+.panel .muted,.muted{color:var(--mute)}
+dl.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+dl.keys dt{font-weight:600;white-space:nowrap}
+dl.keys dd{margin:0;color:var(--mute)}
+kbd{font:inherit;font-size:14px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;background:rgba(255,255,255,.05)}
+.maker{display:flex;gap:16px;align-items:center}
+.maker img{width:72px;height:72px;border-radius:50%;flex:none}
+.upd{text-align:center;color:var(--mute);font-size:14px;margin:0 0 14px}
+/* footer */
+footer{display:flex;flex-direction:column;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:14px;text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}
+footer a{color:var(--mute);min-height:24px}
+footer a:hover{color:var(--fg)}
+footer p{margin:0}
+.flogo{width:56px;height:56px;border-radius:50%;display:block}
+@media (max-width:420px){h1{font-size:26px}.head{font-size:16px}.wm{width:124px}.maker{flex-direction:column;text-align:center}}
 </style>
 </head>
 <body>
-<main>
-<h1>Void</h1>
-<p>That page drifted away. Nothing is here.</p>
-<a href="/">Back to the sounds</a>
-</main>
+<canvas id="bg" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="wrap">
+  <header class="mast">
+    <svg class="halo" viewBox="0 0 340 340" aria-hidden="true" focusable="false">
+      <circle cx="170" cy="170" r="54" stroke-width="1" opacity=".16"/>
+      <circle cx="170" cy="170" r="92" stroke-width="1" opacity=".10"/>
+      <circle cx="170" cy="170" r="132" stroke-width="1" opacity=".06"/>
+      <g class="spin"><circle cx="170" cy="170" r="112" stroke-width="1.2" stroke-dasharray="2 14" opacity=".28"/></g>
+    </svg>
+    <a class="brand" href="/" aria-label="Void, home">
+      <svg class="wm" viewBox="0 0 186 56" role="img" aria-label="Void" focusable="false">
+        <path d="M6 8L24 48L42 8"/><circle class="o" cx="80" cy="28" r="20"/><path d="M120 8V48"/><path d="M148 8H160A20 20 0 0 1 160 48H148Z"/>
+      </svg>
+    </a>
+    <span class="by"><img src="/pace-wing.png" alt="" width="21" height="13">powered by PACE Corporation</span>
+  </header>
+  <nav aria-label="Site pages"><ul class="nav">
+    <li><a class="pill" href="/">Player</a></li>
+    <li><a class="pill" href="/about.html">About</a></li>
+    <li><a class="pill" href="/credits.html">Credits</a></li>
+    <li><a class="pill" href="/privacy.html">Privacy</a></li>
+    <li><a class="pill" href="https://nightrace.pacecorp.in">Night Race</a></li>
+  </ul></nav>
+
+  <main id="main">
+    <h1>Lost in the void</h1>
+    <p class="lead">That page drifted away. Nothing is here.</p>
+    <p style="text-align:center"><a class="pill" href="/">Back to the sounds</a></p>
+  </main>
+
+  <footer>
+    <img class="flogo" src="/pace-logo.png" alt="P.A.C.E Corporation" width="56" height="56">
+    <nav aria-label="Footer"><a href="/">Void</a><a href="/about.html">About</a><a href="/credits.html">Credits</a><a href="/privacy.html">Privacy</a><a href="https://nightrace.pacecorp.in">Night Race</a></nav>
+    <p>Void is powered by PACE Corporation.</p>
+  </footer>
+</div>
+
+<script src="/void-bg.js"></script>
+<script>
+/* Ambient backdrop. Reads only your own motion setting (Full, Gentle, Off) from this browser; stores nothing. */
+(function () {
+  if (typeof LaneBackground === "undefined") return;
+  var m = "full";
+  try { m = (JSON.parse(localStorage.getItem("void.settings.v1") || "{}").motion) || "full"; } catch (e) {}
+  LaneBackground.create(document.getElementById("bg"), VoidThemes, { mode: m }).set("ambient");
+})();
+</script>
+
 </body>
 </html>

@@ -29,14 +29,8 @@ body{background:var(--bg);color:var(--fg);font:16px/1.5 ui-rounded,"SF Pro Round
 #shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;transition:opacity .6s}
 body[data-screen="dim"] #shade{opacity:.62}
 #app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
-header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;width:100%;margin:0 auto}
-.hdr-r{display:flex;gap:8px;align-items:center}
 .hide{display:none!important}
-.brand{font-size:22px;letter-spacing:.32em;font-weight:600;text-transform:uppercase;color:var(--fg);text-decoration:none}
-.by{display:block;font-size:11px;letter-spacing:.08em;color:var(--mute);margin-top:-2px}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%;max-width:520px;margin:0 auto;padding:18px 0}
-footer{font-size:13px;color:var(--mute);justify-content:center;gap:18px}
-footer a{color:var(--mute)}
 a{color:var(--accent)}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{display:inline-flex;width:1.25em;height:1.25em}
@@ -92,6 +86,46 @@ body[data-screen="black"] #wake{display:block}
 #wake span{animation:hint 5s forwards}
 @keyframes hint{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#wake span{animation:none;opacity:0}#shade{transition:none}}
+
+/* ---- header, wordmark, halo ---- */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:520px;width:100%;margin:0 auto;padding-top:4px}
+header .hl{justify-self:start}header .hr{justify-self:end}
+header .btn{padding:0 12px}
+.mast{position:relative;isolation:isolate;text-align:center;padding:6px 6px 2px}
+.brand{display:block;color:var(--fg);text-decoration:none;line-height:0}
+.wm{width:150px;height:auto;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:miter;stroke-linecap:butt;filter:drop-shadow(0 0 14px rgba(143,164,255,.32))}
+.wm .o{stroke:var(--accent)}
+.by{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.by img{height:13px;width:auto;display:block}
+.halo{position:absolute;left:50%;top:50%;width:340px;height:340px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;overflow:visible}
+.halo circle{fill:none;stroke:var(--accent)}
+.halo .spin{transform-origin:170px 170px;animation:spin 160s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- orb on the card ---- */
+.orb{position:relative;width:92px;height:92px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.38),transparent 46%),radial-gradient(circle,var(--accent),#0a0d1c 80%);box-shadow:0 0 44px -6px var(--accent);opacity:.9}
+.orb::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--accent);opacity:.35}
+body.playing .orb{animation:orb 9s ease-in-out infinite}
+body.playing .orb::after{animation:ring 9s ease-in-out infinite}
+@keyframes orb{0%,100%{transform:scale(.96)}50%{transform:scale(1.05)}}
+@keyframes ring{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.22);opacity:.06}}
+.card{text-align:center}
+.card .seek{text-align:left}
+/* ---- menu sheet + footer ---- */
+.menu a{display:block;padding:14px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.menu a b{display:block;font-weight:600}
+.menu a span{display:block;color:var(--mute);font-size:14px}
+.menu a:hover b{color:var(--accent)}
+footer{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:520px;width:100%;margin:0 auto;padding-top:6px;font-size:13px;color:var(--mute);text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}
+footer a{color:var(--mute);min-height:24px}
+footer a:hover{color:var(--fg)}
+.flogo{width:52px;height:52px;border-radius:50%;display:block;opacity:.95}
+footer p{margin:0}
+#app{overflow-x:clip}
+html{overflow-x:hidden}
+@media (max-width:420px){.orb{width:70px;height:70px}.card{padding:18px 16px}}
+@media (max-width:400px){.wm{width:124px}header .btn .lbl{display:none}header .btn{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.halo .spin,body.playing .orb,body.playing .orb::after{animation:none}}
 </style>
 </head>
 <body data-lane="sleep" data-screen="normal">
@@ -106,6 +140,7 @@ body[data-screen="black"] #wake{display:block}
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
   <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
@@ -114,10 +149,27 @@ body[data-screen="black"] #wake{display:block}
 
 <div id="app">
   <header>
-    <div><a class="brand" href="./">Void</a><span class="by">powered by pacecorp</span></div>
-    <div class="hdr-r"><button class="btn hide" id="btnInstall" type="button"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-down"/></svg></i><span class="lbl">Install</span></button>
-    <button class="btn" id="btnSettings" type="button"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-set"/></svg></i><span class="lbl">Settings</span></button></div>
+    <div class="hl"><button class="btn" id="btnMenu" type="button" aria-label="Menu"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-menu"/></svg></i><span class="lbl">Menu</span></button></div>
+    <div class="mast">
+      <svg class="halo" viewBox="0 0 340 340" aria-hidden="true" focusable="false">
+        <circle cx="170" cy="170" r="54" stroke-width="1" opacity=".16"/>
+        <circle cx="170" cy="170" r="92" stroke-width="1" opacity=".10"/>
+        <circle cx="170" cy="170" r="132" stroke-width="1" opacity=".06"/>
+        <g class="spin"><circle cx="170" cy="170" r="112" stroke-width="1.2" stroke-dasharray="2 14" opacity=".28"/></g>
+      </svg>
+      <a class="brand" href="./" aria-label="Void, home">
+        <svg class="wm" viewBox="0 0 186 56" role="img" aria-label="Void" focusable="false">
+          <path d="M6 8L24 48L42 8"/>
+          <circle class="o" cx="80" cy="28" r="20"/>
+          <path d="M120 8V48"/>
+          <path d="M148 8H160A20 20 0 0 1 160 48H148Z"/>
+        </svg>
+      </a>
+      <span class="by"><img src="pace-wing.png" alt="" width="21" height="13">powered by PACE Corporation</span>
+    </div>
+    <div class="hr"><button class="btn" id="btnSettings" type="button"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-set"/></svg></i><span class="lbl">Settings</span></button></div>
   </header>
+
 
   <main>
     <div class="lanes" role="radiogroup" aria-label="Sound lane" id="lanes">
@@ -127,6 +179,7 @@ body[data-screen="black"] #wake{display:block}
     </div>
 
     <section class="card" aria-label="Now playing">
+      <div class="orb" aria-hidden="true"></div>
       <p class="kicker" id="laneLabel">Sleep</p>
       <div>
         <h1 id="title">Loading</h1>
@@ -151,6 +204,7 @@ body[data-screen="black"] #wake{display:block}
       </div>
       <div class="row">
         <button class="btn" id="btnTimer" type="button"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-clock"/></svg></i><span class="lbl" id="timerLbl">Sleep timer</span></button>
+        <button class="btn hide" id="btnInstall" type="button"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-down"/></svg></i><span class="lbl">Install</span></button>
         <button class="btn" id="btnScreen" type="button"><i class="ic" aria-hidden="true"><svg><use href="#i-moon"/></svg></i><span class="lbl" id="screenLbl">Screen: Normal</span></button>
       </div>
     </section>
@@ -158,15 +212,33 @@ body[data-screen="black"] #wake{display:block}
   </main>
 
   <footer>
-    <a href="https://nightrace.pacecorp.in">Night Race</a>
-    <a href="credits.html">Credits</a>
-    <a href="privacy.html">Privacy</a>
+    <img class="flogo" src="pace-logo.png" alt="P.A.C.E Corporation" width="52" height="52">
+    <nav aria-label="Site pages">
+      <a href="about.html">About</a>
+      <a href="credits.html">Credits</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://nightrace.pacecorp.in">Night Race</a>
+    </nav>
+    <p>Void is powered by PACE Corporation.</p>
   </footer>
+
 </div>
 
 <button id="wake" type="button" aria-label="Wake screen"><span>Tap anywhere to wake</span></button>
 
 <div id="layer">
+  <section class="sheet" id="sheet-menu" role="dialog" aria-modal="true" aria-labelledby="h-menu">
+    <button class="btn x" type="button" data-close aria-label="Close"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-x"/></svg></i></button>
+    <h2 id="h-menu">Explore Void</h2>
+    <nav class="menu" aria-label="Pages">
+      <a href="about.html"><b>About</b><span>What Void is and how to use it</span></a>
+      <a href="credits.html"><b>Credits</b><span>Every track, its artist and licence</span></a>
+      <a href="privacy.html"><b>Privacy</b><span>What Void does and does not store</span></a>
+      <a href="https://nightrace.pacecorp.in"><b>Night Race</b><span>The night-drive music player, from the same team</span></a>
+      <a href="https://x.com/sgs_40" rel="noopener noreferrer"><b>Feedback</b><span>Message the maker on X</span></a>
+    </nav>
+  </section>
+
   <section class="sheet" id="sheet-timer" role="dialog" aria-modal="true" aria-labelledby="h-timer">
     <button class="btn x" type="button" data-close aria-label="Close"><i class="ic" aria-hidden="true"><svg class="st"><use href="#i-x"/></svg></i></button>
     <h2 id="h-timer">Sleep timer</h2>
@@ -461,7 +533,46 @@ window.VOID_CONFIG = {
     }
   };
 
-  root.VoidThemes = { sleep: sleep, calm: calm, focus: focus };
+
+  /* Quiet ambient scene for the content pages (About, Credits, Privacy): drifting glow, faint rings, sparse stars. */
+  var ambient = {
+    still: 7,
+    init: function (w, h, q) {
+      var n = Math.round(80 * q), stars = [], i;
+      for (i = 0; i < n; i++) stars.push({ x: Math.random() * w, y: Math.random() * h, r: 0.4 + Math.random() * 0.9, ph: Math.random() * TAU, sp: 0.2 + Math.random() * 0.5, a: 0.2 + Math.random() * 0.5 });
+      return { stars: stars, a: sprite("90,110,255", 128), b: sprite("50,190,200", 128) };
+    },
+    draw: function (c, w, h, t, dt, s) {
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = 1;
+      c.fillStyle = vgrad(c, h, [[0, "#04050c"], [0.55, "#0a0d20"], [1, "#05060d"]]);
+      c.fillRect(0, 0, w, h);
+      var m = Math.min(w, h);
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = 0.2;
+      var x1 = w * (0.3 + 0.12 * Math.sin(t * 0.05)), y1 = h * (0.25 + 0.08 * Math.cos(t * 0.04));
+      c.drawImage(s.a, x1 - m * 0.8, y1 - m * 0.8, m * 1.6, m * 1.6);
+      c.globalAlpha = 0.13;
+      var x2 = w * (0.75 + 0.1 * Math.cos(t * 0.045)), y2 = h * (0.6 + 0.1 * Math.sin(t * 0.05));
+      c.drawImage(s.b, x2 - m * 0.9, y2 - m * 0.9, m * 1.8, m * 1.8);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = "source-over";
+      // faint rings echoing the Void icon
+      var cx = w / 2, cy = h * 0.2, r = m * 0.55;
+      c.lineWidth = 1;
+      c.strokeStyle = "rgba(143,164,255,0.07)"; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+      c.strokeStyle = "rgba(143,164,255,0.05)"; c.beginPath(); c.arc(cx, cy, r * 0.66, 0, TAU); c.stroke();
+      c.save(); c.translate(cx, cy); c.rotate(t * 0.02); c.setLineDash([2, 16]);
+      c.strokeStyle = "rgba(143,164,255,0.09)"; c.beginPath(); c.arc(0, 0, r * 1.18, 0, TAU); c.stroke(); c.restore();
+      for (var i = 0; i < s.stars.length; i++) {
+        var st = s.stars[i];
+        c.fillStyle = "rgba(210,220,255," + (st.a * (0.5 + 0.5 * Math.sin(t * st.sp + st.ph))).toFixed(3) + ")";
+        c.beginPath(); c.arc(st.x, st.y, st.r, 0, TAU); c.fill();
+      }
+    }
+  };
+
+  root.VoidThemes = { sleep: sleep, calm: calm, focus: focus, ambient: ambient };
 })(window);
 
 </script>
@@ -643,6 +754,7 @@ window.VOID_CONFIG = {
   /* ---------- UI paint ---------- */
   function paintPlay() {
     var on = isPlaying();
+    document.body.classList.toggle("playing", on);
     setIcon("playUse", on ? "pause" : "play");
     $("btnPlay").setAttribute("aria-label", on ? "Pause" : "Play");
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused";
@@ -857,6 +969,7 @@ window.VOID_CONFIG = {
   document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { closeSheet(); }); });
   $("btnTimer").addEventListener("click", function () { openSheet("timer"); });
   $("btnSettings").addEventListener("click", function () { openSheet("settings"); });
+  $("btnMenu").addEventListener("click", function () { openSheet("menu"); });
   $("btnBrief").addEventListener("click", function () { openSheet("brief"); });
   $("briefOk").addEventListener("click", function () { S.briefed = true; save(); closeSheet(); });
   document.addEventListener("keydown", function (e) {

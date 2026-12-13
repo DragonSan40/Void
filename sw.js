@@ -1,8 +1,8 @@
 /* Void service worker: offline app shell only.
    Never caches audio, the track list or anything from another origin (Supabase, R2, Worker).
    Bump VERSION when you change index.html, so installed copies update. */
-var VERSION = "void-v3";
-var SHELL = ["./", "index.html", "privacy.html", "credits.html", "credits.json", "404.html", "manifest.json", "icon-192.png", "icon-512.png", "favicon.png"];
+var VERSION = "void-v4";
+var SHELL = ["./", "index.html", "privacy.html", "about.html", "credits.html", "credits.json", "void-bg.js", "pace-wing.png", "pace-logo.png", "404.html", "manifest.json", "icon-192.png", "icon-512.png", "favicon.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
